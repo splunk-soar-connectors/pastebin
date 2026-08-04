@@ -316,8 +316,8 @@ class PasteBinConnector(BaseConnector):
             api_user_key = param.get("paste_as_user", False)
             api_paste_name = urllib.parse.quote(param.get("paste_title", "").encode("utf8"))
             api_paste_format = param.get("paste_format", "")
-            api_paste_exposure = param.get("paste_exposure", "")
-            api_paste_expiration = param.get("paste_expiration", "")
+            api_paste_exposure = param.get("paste_exposure") or "Unlisted"
+            api_paste_expiration = param.get("paste_expiration") or "1 Week"
 
             if api_user_key or api_paste_exposure == "Private":
                 if not self._pastebin_username or not self._pastebin_password:

@@ -463,7 +463,7 @@
                         "Unlisted",
                         "Private"
                     ],
-                    "default": "Public",
+                    "default": "Unlisted",
                     "order": 3
                 },
                 "paste_expiration": {
@@ -480,7 +480,7 @@
                         "6 Months",
                         "1 Year"
                     ],
-                    "default": "Never",
+                    "default": "1 Week",
                     "order": 4
                 },
                 "paste_as_user": {
