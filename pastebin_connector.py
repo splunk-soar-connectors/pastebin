@@ -426,6 +426,10 @@ class PasteBinConnector(BaseConnector):
  been removed by its creator, or removed by one of the Pastebin staff.""",
                     }
                 )
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Paste has been removed or expired; no file was added to the vault",
+                )
             else:
                 paste_title = soup.find("div", class_="info-top").h1.string
                 paste_author = soup.find("div", class_="username").a.string if soup.find("div", class_="username").a else "Guest"
