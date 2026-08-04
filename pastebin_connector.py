@@ -243,6 +243,15 @@ class PasteBinConnector(BaseConnector):
                 None,
             )
 
+    def _process_api_result(self, action_result, response, success_message):
+        response = (response or "").strip()
+        if response.startswith("Bad API request"):
+            message = f"Error from Pastebin API: {response}"
+            message = message.replace("{", "{{").replace("}", "}}")
+            return action_result.set_status(phantom.APP_ERROR, message), None
+
+        return action_result.set_status(phantom.APP_SUCCESS, success_message), response
+
     def _handle_test_connectivity(self, param):
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -271,7 +280,7 @@ class PasteBinConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return action_result.set_status(phantom.APP_SUCCESS, "User key obtained successfully"), response
+        return self._process_api_result(action_result, response, "User key obtained successfully")
 
     def _creating_paste(
         self,
@@ -295,7 +304,7 @@ class PasteBinConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Link obtained successfully"), response
+        return self._process_api_result(action_result, response, "Link obtained successfully")
 
     def _handle_create_paste(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -307,8 +316,8 @@ class PasteBinConnector(BaseConnector):
             api_user_key = param.get("paste_as_user", False)
             api_paste_name = urllib.parse.quote(param.get("paste_title", "").encode("utf8"))
             api_paste_format = param.get("paste_format", "")
-            api_paste_exposure = param.get("paste_exposure", "")
-            api_paste_expiration = param.get("paste_expiration", "")
+            api_paste_exposure = param.get("paste_exposure") or "Unlisted"
+            api_paste_expiration = param.get("paste_expiration") or "1 Week"
 
             if api_user_key or api_paste_exposure == "Private":
                 if not self._pastebin_username or not self._pastebin_password:
@@ -425,6 +434,10 @@ class PasteBinConnector(BaseConnector):
                         "paste_data": """This page is no longer available. It has either expired,
  been removed by its creator, or removed by one of the Pastebin staff.""",
                     }
+                )
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Paste has been removed or expired; no file was added to the vault",
                 )
             else:
                 paste_title = soup.find("div", class_="info-top").h1.string

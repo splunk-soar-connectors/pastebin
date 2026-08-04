@@ -161,8 +161,8 @@ No Output
 
 Download, parse, and save a paste from PasteBin
 
-Type: **investigate** <br>
-Read only: **True**
+Type: **generic** <br>
+Read only: **False**
 
 #### Action Parameters
 
