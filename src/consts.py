@@ -1,5 +1,3 @@
-# File: pastebin_consts.py
-#
 # Copyright (c) 2019-2026 Splunk Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,33 +13,31 @@
 #
 #
 
-# Test Connectivity endpoints
-PASTEBIN_CONNECTION_MESSAGE = "Querying endpoint to verify the credentials provided"
-PASTEBIN_CONNECTIVITY_FAIL_MESSAGE = "Test connectivity failed"
-PASTEBIN_CONNECTIVITY_PASS_MESSAGE = "Test connectivity passed"
-DEFAULT_TIMEOUT_SECONDS = 30
-# Creating paste
-PASTEBIN_CREATING_PASTE_URL = "https://pastebin.com/api/api_post.php"
-PASTEBIN_CREATING_PASTE_PAYLOAD = (
-    "api_dev_key={}&api_paste_code={}&api_option={}"
-    "&api_user_key={}&api_paste_name={}&api_paste_format={}&api_paste_private={}&api_paste_expire_date={}"
-)
-# Get user key
-GET_USER_KEY_URL = "https://pastebin.com/api/api_login.php"
-PASTEBIN_GET_USER_KEY_PAYLOAD = "api_dev_key={}&api_user_name={}&api_user_password={}"
-# Get paste data
-GET_PASTE_DATA_URL = "https://pastebin.com/raw/{}"
 PASTEBIN_HOST = "pastebin.com"
-PASTEBIN_PASTE_URL = "https://pastebin.com/{}"
+PASTEBIN_BASE_URL = "https://pastebin.com"
+PASTEBIN_CREATING_PASTE_URL = f"{PASTEBIN_BASE_URL}/api/api_post.php"
+GET_USER_KEY_URL = f"{PASTEBIN_BASE_URL}/api/api_login.php"
+GET_PASTE_DATA_URL = PASTEBIN_BASE_URL + "/raw/{}"
+PASTEBIN_PASTE_URL = PASTEBIN_BASE_URL + "/{}"
 PASTEBIN_ID_PATTERN = r"[A-Za-z0-9]{1,32}"
-PASTEBIN_DEBUG_RESPONSE_LENGTH = 1024
+
+# Pastebin's API answers most request errors with HTTP 200 and a body that starts with this prefix
+PASTEBIN_BAD_API_REQUEST = "Bad API request"
+
+DEFAULT_TIMEOUT_SECONDS = 30
 PASTEBIN_MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024
 PASTEBIN_DOWNLOAD_CHUNK_SIZE = 64 * 1024
-PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE = "PasteBin response exceeds the 10 MiB download limit"
-# Error messages
-PASTEBIN_ERROR_MESSAGE = "Unknown error occurred. Please check the asset configuration and|or action parameters"
-PASTEBIN_ERROR_CODE_MESSAGE = "Error code unavailable"
-PASTEBIN_ERROR_MESSAGE_FORMAT = "Error code: {}. Error message: {}"
+PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE = (
+    "PasteBin response exceeds the 10 MiB download limit"
+)
+
+PASTEBIN_REMOVED_PAGE_TITLE = "Pastebin.com - Page Removed"
+
+# Messages
+PASTEBIN_CONNECTION_MESSAGE = "Querying endpoint to verify the credentials provided"
+PASTEBIN_CONNECTIVITY_FAIL_MESSAGE = "Test connectivity failed"
+PASTEBIN_CONNECTIVITY_PASS_MESSAGE = "Test connectivity passed"  # noqa: S105
+
 # Dictionaries
 PASTEBIN_FORMAT_DICT = {
     "4CS": "4cs",

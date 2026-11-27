@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: PasteBin <br>
 Product Name: PasteBin <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app integrates with PasteBin to perform investigative and generic actions
 
@@ -126,6 +126,37 @@ Pastebin password.
       this parameter is marked check, else it will be pasted as 'Guest'. Creating a 'Private
       as user' paste is not supported by this action.
 
+- ### Make Request
+
+  This action calls any PasteBin endpoint on `https://pastebin.com`, including the
+  [PasteBin API](https://pastebin.com/doc_api) options that have no dedicated action: listing a
+  user's pastes (`api_option=list`), deleting a paste (`api_option=delete`), getting user details
+  (`api_option=userdetails`), and reading a user's raw paste through `api/api_raw.php`
+  (`api_option=show_paste`).
+
+  - **Action Parameter: endpoint**
+
+    - A path relative to `https://pastebin.com`, for example `/api/api_post.php`. Full URLs and
+      other hosts are rejected so that the asset credentials are only sent to PasteBin.
+
+  - **Action Parameter: body**
+
+    - The form fields to send, as a JSON object (for example `{"api_option": "list"}`) or an
+      URL-encoded form (for example `api_option=list&api_results_limit=10`). PasteBin's API only
+      accepts form data.
+
+  - **Credentials**
+
+    - For POST requests to `/api/` endpoints, the app adds the asset's developer key as
+      `api_dev_key`. For `api/api_post.php` and `api/api_raw.php`, when the asset has a username
+      and password and the body has no `api_user_key`, the app logs in and adds the user key. For
+      `api/api_login.php`, the asset username and password are added unless the body sets them.
+    - The developer key, password, and the added user key are redacted from the response. A call
+      to `api/api_login.php` returns a new user key as its response body.
+
+  - Responses with an HTTP status of 400 or more, and PasteBin's `Bad API request` errors, fail
+    the action. Redirects are not followed, and responses are limited to 10 MiB.
+
 ### Configuration variables
 
 This table lists the configuration variables required to operate PasteBin. These variables are specified when configuring a PasteBin asset in Splunk SOAR.
@@ -140,7 +171,8 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 [test connectivity](#action-test-connectivity) - Validate the developer key, username, and password using PasteBin's read-only login endpoint <br>
 [get data](#action-get-data) - Download, parse, and save a paste from PasteBin <br>
-[create paste](#action-create-paste) - Create a paste from PasteBin
+[create paste](#action-create-paste) - Create a paste from PasteBin <br>
+[make request](#action-make-request) - Call any PasteBin API endpoint, such as the api_post.php 'list', 'delete' and 'userdetails' options, with the asset credentials
 
 ## action: 'test connectivity'
 
@@ -149,13 +181,20 @@ Validate the developer key, username, and password using PasteBin's read-only lo
 Type: **test** <br>
 Read only: **True**
 
+Basic test for app.
+
 #### Action Parameters
 
 No parameters are required for this action
 
 #### Action Output
 
-No Output
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'get data'
 
@@ -174,16 +213,15 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.paste_url | string | `url` | https://pastebin.com/caCMuQtT |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.paste_url | string | `url` | |
 action_result.data.\*.author | string | | Guest |
 action_result.data.\*.creation_time | string | | 2016-12-30 18:57:49 UTC |
 action_result.data.\*.paste_data | string | | PasteBin text |
 action_result.data.\*.pasteid | string | | caCMuQtT |
 action_result.data.\*.title | string | | Phantom Test Paste |
 action_result.data.\*.vault_id | string | | 8f34774262c4bcda0b2161f0ba34af8e80aa1bd9 |
-action_result.summary | string | | |
-action_result.message | string | | File added successfully to vault |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -209,21 +247,59 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.paste_as_user | boolean | | True False |
-action_result.parameter.paste_expiration | string | | Never |
-action_result.parameter.paste_exposure | string | | Public |
-action_result.parameter.paste_format | string | | Python |
-action_result.parameter.paste_text | string | | PasteBin text |
-action_result.parameter.paste_title | string | | PasteBin title |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.paste_text | string | | |
+action_result.parameter.paste_title | string | | |
+action_result.parameter.paste_format | string | | |
+action_result.parameter.paste_exposure | string | | |
+action_result.parameter.paste_expiration | string | | |
+action_result.parameter.paste_as_user | boolean | | |
+action_result.data.\*.url | string | `url` | https://pastebin.com/caCMuQtT |
 action_result.data.\*.author | string | | Guest |
 action_result.data.\*.creation_time | string | | 2022-07-04 09:25:27 UTC |
 action_result.data.\*.paste_data | string | | PasteBin text |
 action_result.data.\*.pasteid | string | | caCMuQtT |
 action_result.data.\*.title | string | | PasteBin title |
-action_result.data.\*.url | string | `url` | https://pastebin.com/caCMuQtT |
-action_result.summary | string | | |
-action_result.message | string | | Link obtained successfully |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
+
+## action: 'make request'
+
+Call any PasteBin API endpoint, such as the api_post.php 'list', 'delete' and 'userdetails' options, with the asset credentials
+
+Type: **generic** <br>
+Read only: **False**
+
+'make request' action for the app. Used to handle arbitrary HTTP requests with the app's asset
+
+#### Action Parameters
+
+PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
+--------- | -------- | ----------- | ---- | --------
+**http_method** | required | The HTTP method to use for the request. | string | |
+**endpoint** | required | The endpoint to send the request to. | string | |
+**headers** | optional | The headers to send with the request (JSON object). An example is {'Content-Type': 'application/json'} | string | |
+**query_parameters** | optional | Parameters to append to the URL (JSON object or query string). An example is ?key=value&key2=value2 | string | |
+**body** | optional | The body to send with the request (JSON object). An example is {'key': 'value', 'key2': 'value2'} | string | |
+**timeout** | optional | The timeout for the request in seconds. | numeric | |
+**verify_ssl** | optional | Whether to verify the SSL certificate. Default is True. | boolean | |
+
+#### Action Output
+
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.http_method | string | | |
+action_result.parameter.endpoint | string | | |
+action_result.parameter.headers | string | | |
+action_result.parameter.query_parameters | string | | |
+action_result.parameter.body | string | | |
+action_result.parameter.timeout | numeric | | |
+action_result.parameter.verify_ssl | boolean | | |
+action_result.data.\*.status_code | numeric | | 200 404 500 |
+action_result.data.\*.response_body | string | | {"key": "value"} |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
