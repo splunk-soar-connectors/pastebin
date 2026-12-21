@@ -115,3 +115,34 @@ Pastebin password.
     - This is an optional parameter. The paste will be pasted as 'User' (Pastebin username) if
       this parameter is marked check, else it will be pasted as 'Guest'. Creating a 'Private
       as user' paste is not supported by this action.
+
+- ### Make Request
+
+  This action calls any PasteBin endpoint on `https://pastebin.com`, including the
+  [PasteBin API](https://pastebin.com/doc_api) options that have no dedicated action: listing a
+  user's pastes (`api_option=list`), deleting a paste (`api_option=delete`), getting user details
+  (`api_option=userdetails`), and reading a user's raw paste through `api/api_raw.php`
+  (`api_option=show_paste`).
+
+  - **Action Parameter: endpoint**
+
+    - A path relative to `https://pastebin.com`, for example `/api/api_post.php`. Full URLs and
+      other hosts are rejected so that the asset credentials are only sent to PasteBin.
+
+  - **Action Parameter: body**
+
+    - The form fields to send, as a JSON object (for example `{"api_option": "list"}`) or an
+      URL-encoded form (for example `api_option=list&api_results_limit=10`). PasteBin's API only
+      accepts form data.
+
+  - **Credentials**
+
+    - For POST requests to `/api/` endpoints, the app adds the asset's developer key as
+      `api_dev_key`. For `api/api_post.php` and `api/api_raw.php`, when the asset has a username
+      and password and the body has no `api_user_key`, the app logs in and adds the user key. For
+      `api/api_login.php`, the asset username and password are added unless the body sets them.
+    - The developer key, password, and the added user key are redacted from the response. A call
+      to `api/api_login.php` returns a new user key as its response body.
+
+  - Responses with an HTTP status of 400 or more, and PasteBin's `Bad API request` errors, fail
+    the action. Redirects are not followed, and responses are limited to 10 MiB.
