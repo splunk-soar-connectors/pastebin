@@ -39,7 +39,9 @@ PASTEBIN_MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024
 PASTEBIN_DOWNLOAD_CHUNK_SIZE = 64 * 1024
 PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE = "PasteBin response exceeds the 10 MiB download limit"
 # Error messages
-PASTEBIN_ERROR_MESSAGE = "Unknown error occurred. Please check the asset configuration and|or action parameters"
+PASTEBIN_ERROR_MESSAGE = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters"
+)
 PASTEBIN_ERROR_CODE_MESSAGE = "Error code unavailable"
 PASTEBIN_ERROR_MESSAGE_FORMAT = "Error code: {}. Error message: {}"
 # Dictionaries

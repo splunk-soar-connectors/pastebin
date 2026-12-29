@@ -76,7 +76,9 @@ class PasteBinConnector(BaseConnector):
             )
         action_result.add_data({"vault_id": resp["vault_id"]})
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully added file to the vault.")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully added file to the vault."
+        )
 
     def _get_error_message_from_exception(self, e):
         """This function is used to get appropriate error message from the exception.
@@ -154,7 +156,9 @@ class PasteBinConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
             None,
         )
 
@@ -178,12 +182,16 @@ class PasteBinConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, url, action_result, headers=None, timeout=60, data=None, method="get", **kwargs):
+    def _make_rest_call(
+        self, url, action_result, headers=None, timeout=60, data=None, method="get", **kwargs
+    ):
         resp_json = None
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Invalid method: {method}"
+            ), resp_json
         try:
             requests_response = request_func(
                 url,
@@ -194,7 +202,8 @@ class PasteBinConnector(BaseConnector):
             )
         except Exception as e:
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error connecting to server. Details: {self._get_error_message_from_exception(e)}"
+                phantom.APP_ERROR,
+                f"Error connecting to server. Details: {self._get_error_message_from_exception(e)}",
             ), resp_json
 
         return self._process_response(requests_response, action_result)
@@ -220,7 +229,12 @@ class PasteBinConnector(BaseConnector):
                 if content_length:
                     try:
                         if int(content_length) > PASTEBIN_MAX_DOWNLOAD_BYTES:
-                            return RetVal(action_result.set_status(phantom.APP_ERROR, PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE), None)
+                            return RetVal(
+                                action_result.set_status(
+                                    phantom.APP_ERROR, PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE
+                                ),
+                                None,
+                            )
                     except ValueError:
                         self.debug_print("PasteBin returned an invalid Content-Length header")
 
@@ -229,11 +243,18 @@ class PasteBinConnector(BaseConnector):
                     if not chunk:
                         continue
                     if len(response_bytes) + len(chunk) > PASTEBIN_MAX_DOWNLOAD_BYTES:
-                        return RetVal(action_result.set_status(phantom.APP_ERROR, PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE), None)
+                        return RetVal(
+                            action_result.set_status(
+                                phantom.APP_ERROR, PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE
+                            ),
+                            None,
+                        )
                     response_bytes.extend(chunk)
 
                 encoding = response.encoding or "utf-8"
-                return RetVal(phantom.APP_SUCCESS, response_bytes.decode(encoding, errors="replace"))
+                return RetVal(
+                    phantom.APP_SUCCESS, response_bytes.decode(encoding, errors="replace")
+                )
         except Exception as e:
             return RetVal(
                 action_result.set_status(
@@ -254,7 +275,9 @@ class PasteBinConnector(BaseConnector):
                 "Pastebin username and password are required for the read-only connectivity test",
             )
 
-        ret_val, _ = self._get_user_key(action_result, self._pastebin_username, self._pastebin_password)
+        ret_val, _ = self._get_user_key(
+            action_result, self._pastebin_username, self._pastebin_password
+        )
         if phantom.is_fail(ret_val):
             self.save_progress(PASTEBIN_CONNECTIVITY_FAIL_MESSAGE)
             return action_result.get_status()
@@ -264,14 +287,25 @@ class PasteBinConnector(BaseConnector):
 
     def _get_user_key(self, action_result, pastebin_username, pastebin_password):
         url = GET_USER_KEY_URL
-        payload = PASTEBIN_GET_USER_KEY_PAYLOAD.format(self._api_key, pastebin_username, pastebin_password)
+        payload = PASTEBIN_GET_USER_KEY_PAYLOAD.format(
+            self._api_key, pastebin_username, pastebin_password
+        )
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
-        ret_val, response = self._make_rest_call(url=url, action_result=action_result, headers=headers, data=payload, timeout=30, method="post")
+        ret_val, response = self._make_rest_call(
+            url=url,
+            action_result=action_result,
+            headers=headers,
+            data=payload,
+            timeout=30,
+            method="post",
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return action_result.set_status(phantom.APP_SUCCESS, "User key obtained successfully"), response
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "User key obtained successfully"
+        ), response
 
     def _creating_paste(
         self,
@@ -287,11 +321,25 @@ class PasteBinConnector(BaseConnector):
     ):
         url = PASTEBIN_CREATING_PASTE_URL
         payload = PASTEBIN_CREATING_PASTE_PAYLOAD.format(
-            api_key, api_paste_code, api_option, api_user_key, api_paste_name, api_paste_format, api_paste_exposure, api_paste_expiration
+            api_key,
+            api_paste_code,
+            api_option,
+            api_user_key,
+            api_paste_name,
+            api_paste_format,
+            api_paste_exposure,
+            api_paste_expiration,
         )
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
-        ret_val, response = self._make_rest_call(url=url, action_result=action_result, headers=headers, data=payload, timeout=30, method="post")
+        ret_val, response = self._make_rest_call(
+            url=url,
+            action_result=action_result,
+            headers=headers,
+            data=payload,
+            timeout=30,
+            method="post",
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
@@ -322,7 +370,9 @@ class PasteBinConnector(BaseConnector):
                         """Pasting private as guest is not supported.
                             Please checkbox 'paste as user' parameter in create_paste action to set the exposure of the paste as private""",
                     )
-                ret_val, api_user_key = self._get_user_key(action_result, self._pastebin_username, self._pastebin_password)
+                ret_val, api_user_key = self._get_user_key(
+                    action_result, self._pastebin_username, self._pastebin_password
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
             else:
@@ -330,21 +380,29 @@ class PasteBinConnector(BaseConnector):
 
             if api_paste_format:
                 if api_paste_format not in PASTEBIN_FORMAT_DICT:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide valid value for 'paste format' parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Please provide valid value for 'paste format' parameter"
+                    )
                 for key in PASTEBIN_FORMAT_DICT:
                     if api_paste_format == key:
                         api_paste_format = PASTEBIN_FORMAT_DICT[key]
 
             if api_paste_exposure:
                 if api_paste_exposure not in PASTEBIN_PRIVATE_DICT:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide valid value for 'paste exposure' parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide valid value for 'paste exposure' parameter",
+                    )
                 for key in PASTEBIN_PRIVATE_DICT:
                     if api_paste_exposure == key:
                         api_paste_exposure = PASTEBIN_PRIVATE_DICT[key]
 
             if api_paste_expiration:
                 if api_paste_expiration not in PASTEBIN_EXPIRE_DATE_DICT:
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide valid value for 'paste expiration' parameter")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide valid value for 'paste expiration' parameter",
+                    )
                 for key in PASTEBIN_EXPIRE_DATE_DICT:
                     if api_paste_expiration == key:
                         api_paste_expiration = PASTEBIN_EXPIRE_DATE_DICT[key]
@@ -377,7 +435,9 @@ class PasteBinConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Paste data obtained successfully"), response
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Paste data obtained successfully"
+        ), response
 
     def _handle_get_data(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -402,9 +462,7 @@ class PasteBinConnector(BaseConnector):
             pasteid = path_parts[0]
             url = PASTEBIN_PASTE_URL.format(pasteid)
         except Exception as e:
-            error_msg = (
-                f"Unable to get paste id from the URL. Please provide valid 'paste url' parameter. {self._get_error_message_from_exception(e)}"
-            )
+            error_msg = f"Unable to get paste id from the URL. Please provide valid 'paste url' parameter. {self._get_error_message_from_exception(e)}"
             return action_result.set_status(phantom.APP_ERROR, error_msg)
 
         try:
@@ -428,7 +486,11 @@ class PasteBinConnector(BaseConnector):
                 )
             else:
                 paste_title = soup.find("div", class_="info-top").h1.string
-                paste_author = soup.find("div", class_="username").a.string if soup.find("div", class_="username").a else "Guest"
+                paste_author = (
+                    soup.find("div", class_="username").a.string
+                    if soup.find("div", class_="username").a
+                    else "Guest"
+                )
                 paste_time = soup.find("div", class_="date").span["title"]
                 paste_time = self._convert_to_client_tz(paste_time)
                 ret_val, paste_data = self._get_paste_data(action_result, pasteid)
@@ -436,11 +498,19 @@ class PasteBinConnector(BaseConnector):
                     return action_result.get_status()
 
                 action_result.add_data(
-                    {"pasteid": pasteid, "creation_time": paste_time, "author": paste_author, "title": paste_title, "paste_data": paste_data}
+                    {
+                        "pasteid": pasteid,
+                        "creation_time": paste_time,
+                        "author": paste_author,
+                        "title": paste_title,
+                        "paste_data": paste_data,
+                    }
                 )
 
                 self.save_progress("Saving paste to vault...")
-                ret_val = self._add_file_to_vault(action_result, pasteid + ".txt", container_id, paste_data)
+                ret_val = self._add_file_to_vault(
+                    action_result, pasteid + ".txt", container_id, paste_data
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
             return action_result.set_status(phantom.APP_SUCCESS, "File added to vault successfully")
