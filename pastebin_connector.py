@@ -33,7 +33,6 @@ from phantom.vault import Vault
 
 from pastebin_consts import *
 
-
 # Disable SSL warnings - modern approach
 try:
     import urllib3
