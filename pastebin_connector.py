@@ -31,7 +31,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 
-from pastebin_consts import *
+import pastebin_consts as consts
 
 # Disable SSL warnings - modern approach
 try:
@@ -84,8 +84,8 @@ class PasteBinConnector(BaseConnector):
         :param e: Exception object
         :return: error message
         """
-        error_message = PASTEBIN_ERROR_MESSAGE
-        error_code = PASTEBIN_ERROR_CODE_MESSAGE
+        error_message = consts.PASTEBIN_ERROR_MESSAGE
+        error_code = consts.PASTEBIN_ERROR_CODE_MESSAGE
         self.error_print(f"Traceback: {traceback.format_stack()}")
 
         try:
@@ -94,7 +94,7 @@ class PasteBinConnector(BaseConnector):
                     error_code = e.args[0]
                     error_message = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = PASTEBIN_ERROR_CODE_MESSAGE
+                    error_code = consts.PASTEBIN_ERROR_CODE_MESSAGE
                     error_message = e.args[0]
         except Exception as ex:
             self.error_print("Error occurred while retrieving exception information: ", ex)
@@ -102,7 +102,7 @@ class PasteBinConnector(BaseConnector):
         if not error_code:
             error_text = f"Error Message: {error_message}"
         else:
-            error_text = PASTEBIN_ERROR_MESSAGE_FORMAT.format(error_code, error_message)
+            error_text = consts.PASTEBIN_ERROR_MESSAGE_FORMAT.format(error_code, error_message)
 
         return error_text
 
@@ -165,7 +165,9 @@ class PasteBinConnector(BaseConnector):
         # store the r_text in debug data, it will get dumped in the logs if the action fails
         if hasattr(action_result, "add_debug_data"):
             action_result.add_debug_data({"r_status_code": r.status_code})
-            action_result.add_debug_data({"r_text": r.text[:PASTEBIN_DEBUG_RESPONSE_LENGTH]})
+            action_result.add_debug_data(
+                {"r_text": r.text[: consts.PASTEBIN_DEBUG_RESPONSE_LENGTH]}
+            )
             action_result.add_debug_data({"r_headers": r.headers})
 
         if "html" in r.headers.get("Content-Type", ""):
@@ -196,7 +198,7 @@ class PasteBinConnector(BaseConnector):
                 url,
                 headers=headers,
                 data=data,
-                timeout=DEFAULT_TIMEOUT_SECONDS,
+                timeout=consts.DEFAULT_TIMEOUT_SECONDS,
                 **kwargs,
             )
         except Exception as e:
@@ -211,7 +213,7 @@ class PasteBinConnector(BaseConnector):
         try:
             with requests.get(
                 url,
-                timeout=DEFAULT_TIMEOUT_SECONDS,
+                timeout=consts.DEFAULT_TIMEOUT_SECONDS,
                 allow_redirects=False,
                 stream=True,
             ) as response:
@@ -227,10 +229,10 @@ class PasteBinConnector(BaseConnector):
                 content_length = response.headers.get("Content-Length")
                 if content_length:
                     try:
-                        if int(content_length) > PASTEBIN_MAX_DOWNLOAD_BYTES:
+                        if int(content_length) > consts.PASTEBIN_MAX_DOWNLOAD_BYTES:
                             return RetVal(
                                 action_result.set_status(
-                                    phantom.APP_ERROR, PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE
+                                    phantom.APP_ERROR, consts.PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE
                                 ),
                                 None,
                             )
@@ -238,13 +240,13 @@ class PasteBinConnector(BaseConnector):
                         self.debug_print("PasteBin returned an invalid Content-Length header")
 
                 response_bytes = bytearray()
-                for chunk in response.iter_content(chunk_size=PASTEBIN_DOWNLOAD_CHUNK_SIZE):
+                for chunk in response.iter_content(chunk_size=consts.PASTEBIN_DOWNLOAD_CHUNK_SIZE):
                     if not chunk:
                         continue
-                    if len(response_bytes) + len(chunk) > PASTEBIN_MAX_DOWNLOAD_BYTES:
+                    if len(response_bytes) + len(chunk) > consts.PASTEBIN_MAX_DOWNLOAD_BYTES:
                         return RetVal(
                             action_result.set_status(
-                                phantom.APP_ERROR, PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE
+                                phantom.APP_ERROR, consts.PASTEBIN_DOWNLOAD_TOO_LARGE_MESSAGE
                             ),
                             None,
                         )
@@ -266,7 +268,7 @@ class PasteBinConnector(BaseConnector):
     def _handle_test_connectivity(self, param):
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
-        self.save_progress(PASTEBIN_CONNECTION_MESSAGE)
+        self.save_progress(consts.PASTEBIN_CONNECTION_MESSAGE)
 
         if not self._pastebin_username or not self._pastebin_password:
             return action_result.set_status(
@@ -278,15 +280,15 @@ class PasteBinConnector(BaseConnector):
             action_result, self._pastebin_username, self._pastebin_password
         )
         if phantom.is_fail(ret_val):
-            self.save_progress(PASTEBIN_CONNECTIVITY_FAIL_MESSAGE)
+            self.save_progress(consts.PASTEBIN_CONNECTIVITY_FAIL_MESSAGE)
             return action_result.get_status()
 
-        self.save_progress(PASTEBIN_CONNECTIVITY_PASS_MESSAGE)
+        self.save_progress(consts.PASTEBIN_CONNECTIVITY_PASS_MESSAGE)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _get_user_key(self, action_result, pastebin_username, pastebin_password):
-        url = GET_USER_KEY_URL
-        payload = PASTEBIN_GET_USER_KEY_PAYLOAD.format(
+        url = consts.GET_USER_KEY_URL
+        payload = consts.PASTEBIN_GET_USER_KEY_PAYLOAD.format(
             self._api_key, pastebin_username, pastebin_password
         )
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
@@ -318,8 +320,8 @@ class PasteBinConnector(BaseConnector):
         api_paste_exposure="",
         api_paste_expiration="",
     ):
-        url = PASTEBIN_CREATING_PASTE_URL
-        payload = PASTEBIN_CREATING_PASTE_PAYLOAD.format(
+        url = consts.PASTEBIN_CREATING_PASTE_URL
+        payload = consts.PASTEBIN_CREATING_PASTE_PAYLOAD.format(
             api_key,
             api_paste_code,
             api_option,
@@ -378,33 +380,33 @@ class PasteBinConnector(BaseConnector):
                 api_user_key = ""
 
             if api_paste_format:
-                if api_paste_format not in PASTEBIN_FORMAT_DICT:
+                if api_paste_format not in consts.PASTEBIN_FORMAT_DICT:
                     return action_result.set_status(
                         phantom.APP_ERROR, "Please provide valid value for 'paste format' parameter"
                     )
-                for key in PASTEBIN_FORMAT_DICT:
+                for key in consts.PASTEBIN_FORMAT_DICT:
                     if api_paste_format == key:
-                        api_paste_format = PASTEBIN_FORMAT_DICT[key]
+                        api_paste_format = consts.PASTEBIN_FORMAT_DICT[key]
 
             if api_paste_exposure:
-                if api_paste_exposure not in PASTEBIN_PRIVATE_DICT:
+                if api_paste_exposure not in consts.PASTEBIN_PRIVATE_DICT:
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         "Please provide valid value for 'paste exposure' parameter",
                     )
-                for key in PASTEBIN_PRIVATE_DICT:
+                for key in consts.PASTEBIN_PRIVATE_DICT:
                     if api_paste_exposure == key:
-                        api_paste_exposure = PASTEBIN_PRIVATE_DICT[key]
+                        api_paste_exposure = consts.PASTEBIN_PRIVATE_DICT[key]
 
             if api_paste_expiration:
-                if api_paste_expiration not in PASTEBIN_EXPIRE_DATE_DICT:
+                if api_paste_expiration not in consts.PASTEBIN_EXPIRE_DATE_DICT:
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         "Please provide valid value for 'paste expiration' parameter",
                     )
-                for key in PASTEBIN_EXPIRE_DATE_DICT:
+                for key in consts.PASTEBIN_EXPIRE_DATE_DICT:
                     if api_paste_expiration == key:
-                        api_paste_expiration = PASTEBIN_EXPIRE_DATE_DICT[key]
+                        api_paste_expiration = consts.PASTEBIN_EXPIRE_DATE_DICT[key]
             self.debug_print("Creating paste...")
             ret_val, link = self._creating_paste(
                 action_result,
@@ -428,7 +430,7 @@ class PasteBinConnector(BaseConnector):
             return action_result.get_status()
 
     def _get_paste_data(self, action_result, pasteid):
-        url = (GET_PASTE_DATA_URL).format(pasteid)
+        url = (consts.GET_PASTE_DATA_URL).format(pasteid)
 
         ret_val, response = self._get_bounded_text(url, action_result)
         if phantom.is_fail(ret_val):
@@ -448,18 +450,18 @@ class PasteBinConnector(BaseConnector):
             path_parts = [part for part in parsed_url.path.split("/") if part]
             if (
                 parsed_url.scheme.lower() != "https"
-                or parsed_url.hostname != PASTEBIN_HOST
+                or parsed_url.hostname != consts.PASTEBIN_HOST
                 or parsed_url.port not in (None, 443)
                 or parsed_url.username is not None
                 or parsed_url.password is not None
                 or parsed_url.query
                 or parsed_url.fragment
                 or len(path_parts) != 1
-                or not re.fullmatch(PASTEBIN_ID_PATTERN, path_parts[0])
+                or not re.fullmatch(consts.PASTEBIN_ID_PATTERN, path_parts[0])
             ):
                 raise ValueError("URL must be an HTTPS PasteBin paste URL")
             pasteid = path_parts[0]
-            url = PASTEBIN_PASTE_URL.format(pasteid)
+            url = consts.PASTEBIN_PASTE_URL.format(pasteid)
         except Exception as e:
             error_msg = f"Unable to get paste id from the URL. Please provide valid 'paste url' parameter. {self._get_error_message_from_exception(e)}"
             return action_result.set_status(phantom.APP_ERROR, error_msg)
