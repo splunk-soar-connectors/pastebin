@@ -12,9 +12,9 @@
     "product_vendor": "PasteBin",
     "product_name": "PasteBin",
     "product_version_regex": ".*",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "logo": "logo_pastebin.svg",
     "logo_dark": "logo_pastebin_dark.svg",
     "latest_tested_version": [
@@ -620,9 +620,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
