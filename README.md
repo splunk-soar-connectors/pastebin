@@ -1,7 +1,7 @@
 # PasteBin
 
 Publisher: Splunk <br>
-Connector Version: 4.0.0 <br>
+Connector Version: 4.0.1 <br>
 Product Vendor: PasteBin <br>
 Product Name: PasteBin <br>
 Minimum Product Version: 7.0.0
